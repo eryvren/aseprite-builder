@@ -32,8 +32,8 @@ jobs:
 
       - name: Download Skia (Linux)
         run: |
-          wget https://github.com/aseprite/skia/releases/download/m102-861e4743af/Skia-Linux-Release-x64-libstdc++.zip
-          unzip Skia-Linux-Release-x64-libstdc++.zip -d skia
+          wget https://github.com/aseprite/skia/releases/download/m124-08a5439a6b/Skia-Linux-Release-x64.zip
+          unzip Skia-Linux-Release-x64.zip -d skia
 
       - name: Configure Build
         run: |
@@ -55,12 +55,15 @@ jobs:
       - name: Compile
         run: |
           cd build
-          ninja -j $(nproc)
+          # Limitado a 4 jobs para evitar falta de memória (Out of Memory) no GitHub Actions
+          ninja -j 4
 
       - name: Create Portable Package
         run: |
           cd build/bin
           echo '# This file is here so Aseprite behaves as a portable program' > aseprite.ini
+          # Garante que o arquivo de dados do ICU esteja na pasta portátil (se existir)
+          cp $GITHUB_WORKSPACE/skia/out/Release-x64/icudtl.dat . 2>/dev/null || true
           tar -czf $GITHUB_WORKSPACE/aseprite-${{ github.event.inputs.aseprite_version }}-linux-portable.tar.gz *
 
       - name: Build .deb Package
